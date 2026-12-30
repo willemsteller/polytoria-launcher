@@ -38,6 +38,16 @@ for (int i = 0; i < args.Length; i++)
 		case "creator":
 			type = TargetType.Creator;
 			break;
+		case var a when a.StartsWith("polytoria:", StringComparison.OrdinalIgnoreCase):
+			if (!LaunchRequest.TryParse(a, out var uri))
+			{
+				Console.WriteLine("Invalid polytoria URI protocol");
+				return 1;
+			}
+
+			(type, branch) = uri!.Target;
+			launchToken = uri!.Token;
+			break;
 	}
 }
 
