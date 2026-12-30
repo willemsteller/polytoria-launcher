@@ -44,6 +44,7 @@ try
 				return 0;
 			}
 			await installer.InstallAsync(target, release, progress, ct.Token);
+			Console.WriteLine($"Installed {release.Version}");
 			break;
 		default:
 			Console.WriteLine("Usage: Polytoria.Launcher.Cli [check|status|install]");

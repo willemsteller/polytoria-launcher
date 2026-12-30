@@ -45,15 +45,18 @@ public class Installer
 		}
 		finally
 		{
-			if (File.Exists(archive))
-			{
-				File.Delete(archive);
-			}
+			try
+			{	
+				if (File.Exists(archive))
+				{
+					File.Delete(archive);
+				}
 
-			if (Directory.Exists(staging))
-			{
-				Directory.Delete(staging, true);
-			}
+				if (Directory.Exists(staging))
+				{
+					Directory.Delete(staging, true);
+				}
+			} catch (Exception e) when (e is IOException or UnauthorizedAccessException) {}
 		}
 	}
 
