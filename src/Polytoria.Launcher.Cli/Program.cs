@@ -29,7 +29,8 @@ for (int i = 0; i < args.Length; i++)
 			branch = args[i + 1].ToLowerInvariant();
 			break;
 		case "--token":
-			launchToken = new(args[i + 1]);
+			// launchToken = new(args[i + 1]);
+			LaunchToken.TryParse(args[i+i], out launchToken);
 			break;
 		case "client":
 			type = TargetType.Client;
