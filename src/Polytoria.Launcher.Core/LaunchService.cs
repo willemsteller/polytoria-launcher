@@ -38,7 +38,7 @@ public class LaunchService
 			throw new LauncherException("Installation is missing!");
 		}
 
-		progress?.Report(new LaunchProgress(LaunchStage.Lanuching, 0, null));
+		progress?.Report(new LaunchProgress(LaunchStage.Launching, 0, null));
 		_game.Start(_store.GetExecutablePath(target, installed), target.Type, token);
 	}
 

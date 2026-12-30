@@ -5,7 +5,7 @@ public enum LaunchStage
 	Checking,
 	Downloading,
 	Extracting,
-	Lanuching
+	Launching
 }
 
 public readonly record struct LaunchProgress(
