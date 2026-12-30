@@ -5,9 +5,9 @@ namespace Polytoria.Launcher.Core;
 
 public class InstallStore
 {
-	private string _root;
-	private string DownloadDir => Path.Combine(_root, "downloads");
-	private string StagingDir => Path.Combine(_root, "staging");
+	private readonly string _root;
+	public string DownloadDir => Path.Combine(_root, "downloads");
+	public string StagingDir => Path.Combine(_root, "staging");
 
 	public InstallStore(string root)
 	{
@@ -23,9 +23,24 @@ public class InstallStore
 		}
 
 		var json = File.ReadAllText(statePath);
-		var state = JsonSerializer.Deserialize<InstalledVersion>(json, LauncherJsonContext.Default.InstalledVersion);
+		
+		InstalledVersion? state;
 
-		return state;
+		try
+		{
+			state = JsonSerializer.Deserialize<InstalledVersion>(json, LauncherJsonContext.Default.InstalledVersion);
+		}
+		catch (JsonException)
+		{
+			return null;
+		}
+
+		if (string.IsNullOrEmpty(state?.Version) || string.IsNullOrEmpty(state?.Executable))
+		{
+			return null;
+		}
+
+		return File.Exists(Path.Combine(GetVersionPath(target, state.Version), state.Executable)) ? state : null;
 	}
 
 	public void SetInstalled(InstallTarget target, InstalledVersion installed)
@@ -33,7 +48,11 @@ public class InstallStore
 		var statePath = GetStatePath(target);
 		installed = installed with { InstalledAt = DateTimeOffset.UtcNow };
 		var json = JsonSerializer.Serialize(installed, LauncherJsonContext.Default.InstalledVersion);
-		File.WriteAllText(statePath, json);
+		
+		Directory.CreateDirectory(GetTargetPath(target));
+		var tmp = statePath + ".tmp";
+		File.WriteAllText(tmp, json);
+		File.Move(tmp, statePath, true);
 	}
 
 	public string GetTargetPath(InstallTarget t)
