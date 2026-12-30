@@ -14,7 +14,7 @@ public class ReleaseClient
 	public async Task<ReleaseInfo?> GetLatestAsync(InstallTarget target, CancellationToken ct = default)
 	{
 		var updates = await _httpClient.GetFromJsonAsync(
-			$"https://api.polytoria.com/launcher/updates?os={_platform.Name}&release={Uri.EscapeDataString(target.Branch)}",
+			$"https://api.polytoria.com/v1/launcher/updates?os={_platform.Name}&release={Uri.EscapeDataString(target.Branch)}",
 			LauncherJsonContext.Default.UpdatesResponse,
 			ct
 		);
