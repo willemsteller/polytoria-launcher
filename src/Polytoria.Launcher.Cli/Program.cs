@@ -30,7 +30,7 @@ for (int i = 0; i < args.Length; i++)
 			break;
 		case "--token":
 			// launchToken = new(args[i + 1]);
-			LaunchToken.TryParse(args[i+i], out launchToken);
+			LaunchToken.TryParse(args[i+1], out launchToken);
 			break;
 		case "client":
 			type = TargetType.Client;
