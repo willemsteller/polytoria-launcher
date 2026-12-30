@@ -16,14 +16,39 @@ var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Loca
 var store = new InstallStore(root);
 var releases = new ReleaseClient(httpClient, Platform.Current);
 var installer = new Installer(httpClient, store, Platform.Current);
-var target = new InstallTarget(TargetType.Client, "stable");
+
+string branch = "stable";
+LaunchToken? launchToken = null;
+TargetType type = TargetType.Client;
+
+for (int i = 0; i < args.Length; i++)
+{
+	switch (args[i])
+	{
+		case "--branch":
+			branch = args[i + 1].ToLowerInvariant();
+			break;
+		case "--token":
+			launchToken = new(args[i + 1]);
+			break;
+		case "client":
+			type = TargetType.Client;
+			break;
+		case "creator":
+			type = TargetType.Creator;
+			break;
+	}
+}
+
+
+var target = new InstallTarget(type, branch);
 
 try
 {
 	switch (args.FirstOrDefault()?.ToLowerInvariant())
 	{
 		case "check":
-			var latest = await releases.GetLatestAsync(target, ct.Token);
+			var latest = await releases.GetLatestAsync(target, launchToken, ct.Token);
 			if (latest is null)
 			{
 				Console.WriteLine("No updates found.");
@@ -37,14 +62,14 @@ try
 			break;
 		case "install":
 			var progress = new ConsoleProgress();
-			var release = await releases.GetLatestAsync(target, ct.Token);
+			var release = await releases.GetLatestAsync(target, launchToken, ct.Token);
 			if (release is null)
 			{
 				Console.WriteLine("No updates found.");
 				return 0;
 			}
 			await installer.InstallAsync(target, release, progress, ct.Token);
-			Console.WriteLine($"Installed {release.Version}");
+			Console.WriteLine($"\nInstalled {release.Version}");
 			break;
 		default:
 			Console.WriteLine("Usage: Polytoria.Launcher.Cli [check|status|install]");
