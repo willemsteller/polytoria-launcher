@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="src/Polytoria.Launcher.Cli/Polytoria.Launcher.Cli.csproj" />
+  <Project Path="src/Polytoria.Launcher.Core/Polytoria.Launcher.Core.csproj" />
   <Project Path="src/PolytoriaLauncher/PolytoriaLauncher.csproj" />
 </Solution>

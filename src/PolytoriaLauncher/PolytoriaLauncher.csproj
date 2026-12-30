@@ -19,4 +19,8 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
     <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Polytoria.Launcher.Core\Polytoria.Launcher.Core.csproj" />
+  </ItemGroup>
 </Project>
