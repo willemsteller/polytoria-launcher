@@ -15,7 +15,7 @@ public class Installer
 		_platform = platform;
 	}
 
-	public async Task InstallAsync(InstallTarget target, ReleaseInfo release, IProgress<InstallProgress>? progress, CancellationToken ct = default)
+	public async Task InstallAsync(InstallTarget target, ReleaseInfo release, IProgress<LaunchProgress>? progress, CancellationToken ct = default)
 	{
 		if (_store.GetInstalled(target)?.Version == release.Version)
 		{
@@ -65,7 +65,7 @@ public class Installer
 		}
 	}
 
-	private async Task DownloadAsync(Uri url, string path, IProgress<InstallProgress>? progress, CancellationToken ct = default)
+	private async Task DownloadAsync(Uri url, string path, IProgress<LaunchProgress>? progress, CancellationToken ct = default)
 	{
 		Directory.CreateDirectory(_store.DownloadDir);
 
@@ -85,16 +85,16 @@ public class Installer
 		{
 			await output.WriteAsync(buffer.AsMemory(0, read), ct);
 			done += read;
-			progress?.Report(new InstallProgress(InstallStage.Downloading, done, total));
+			progress?.Report(new LaunchProgress(LaunchStage.Downloading, done, total));
 		}
 
 		if (total is not null && done != total)
 		{
-			throw new InstallException($"Download incomplete: expected {total} bytes, got {done} bytes.");
+			throw new LauncherException($"Download incomplete: expected {total} bytes, got {done} bytes.");
 		}
 	}
 
-	private static void Extract(string archivePath, string destination, IProgress<InstallProgress>? progress, CancellationToken ct = default)
+	private static void Extract(string archivePath, string destination, IProgress<LaunchProgress>? progress, CancellationToken ct = default)
 	{
 		var root = Path.GetFullPath(destination) + Path.DirectorySeparatorChar;
 
@@ -117,7 +117,7 @@ public class Installer
 				var path = Path.GetFullPath(Path.Combine(root, reader.Entry.Key!));
 				if (!path.StartsWith(root, StringComparison.Ordinal))
 				{
-					throw new InstallException($"Entry '{reader.Entry.Key}' is outside of the destination directory.");
+					throw new LauncherException($"Entry '{reader.Entry.Key}' is outside of the destination directory.");
 				}
 
 				Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -131,12 +131,12 @@ public class Installer
 					ct.ThrowIfCancellationRequested();
 					output.Write(buffer, 0, read);
 					done += read;
-					progress?.Report(new InstallProgress(InstallStage.Extracting, done, total));
+					progress?.Report(new LaunchProgress(LaunchStage.Extracting, done, total));
 				}
 			}
 		} catch (Exception ex) when (ex is not OperationCanceledException)
 		{
-			throw new InstallException("Could not extract the download", ex);
+			throw new LauncherException("Could not extract the download", ex);
 		}
 	}
 }

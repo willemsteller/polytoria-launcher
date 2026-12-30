@@ -1,11 +1,11 @@
 using Polytoria.Launcher.Core;
 
-public class ConsoleProgress : IProgress<InstallProgress>
+public class ConsoleProgress : IProgress<LaunchProgress>
 {
 
-	private (InstallStage, long) _previous = (default, -1);
+	private (LaunchStage, long) _previous = (default, -1);
 
-	public void Report(InstallProgress p)
+	public void Report(LaunchProgress p)
 	{
 		var total = p.Total ?? 0;
 		var percent = total > 0 ? p.Done * 100 / total : 0;

@@ -60,14 +60,19 @@ public class InstallStore
 		return Path.Combine(_root, "versions", Safe(t.Branch), t.Type.ToString().ToLower());
 	}
 
-	public string GetVersionPath(InstallTarget t, string version)
+	public string GetVersionPath(InstallTarget target, string version)
 	{
-		return Path.Combine(GetTargetPath(t), Safe(version));
+		return Path.Combine(GetTargetPath(target), Safe(version));
 	}
 
 	public string GetStatePath(InstallTarget target)
 	{
 		return Path.Combine(GetTargetPath(target), "current.json");
+	}
+
+	public string GetExecutablePath(InstallTarget target, InstalledVersion version)
+	{
+		return Path.Combine(GetVersionPath(target, version.Version), version.Executable);
 	}
 
 	public static string Safe(string input)

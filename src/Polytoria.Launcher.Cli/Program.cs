@@ -16,6 +16,8 @@ var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Loca
 var store = new InstallStore(root);
 var releases = new ReleaseClient(httpClient, Platform.Current);
 var installer = new Installer(httpClient, store, Platform.Current);
+var game = new GameLauncher();
+var launcher = new LaunchService(releases, installer, store, game);
 
 string branch = "stable";
 LaunchToken? launchToken = null;
@@ -60,7 +62,7 @@ try
 	{
 		case "check":
 			var latest = await releases.GetLatestAsync(target, launchToken, ct.Token);
-			if (latest is null)
+			if (latest == null)
 			{
 				Console.WriteLine("No updates found.");
 				return 0;
@@ -74,13 +76,22 @@ try
 		case "install":
 			var progress = new ConsoleProgress();
 			var release = await releases.GetLatestAsync(target, launchToken, ct.Token);
-			if (release is null)
+			if (release == null)
 			{
 				Console.WriteLine("No updates found.");
 				return 0;
 			}
 			await installer.InstallAsync(target, release, progress, ct.Token);
 			Console.WriteLine($"\nInstalled {release.Version}");
+			break;
+		case "launch":
+			if (launchToken == null)
+			{
+				Console.WriteLine("Missing or invalid token");
+				return 1;
+			}
+
+			await launcher.RunAsync(new LaunchRequest(target, launchToken), new ConsoleProgress(), ct.Token);
 			break;
 		default:
 			Console.WriteLine("Usage: Polytoria.Launcher.Cli [check|status|install]");
