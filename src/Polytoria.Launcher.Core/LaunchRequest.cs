@@ -11,7 +11,12 @@ public sealed record LaunchRequest(InstallTarget Target, LaunchToken Token)
 			return false;
 		}
 
-		LaunchToken token = new(uri.AbsolutePath.Trim('/'));
+		// LaunchToken token = new();
+
+		if (!LaunchToken.TryParse(uri.AbsolutePath.Trim('/'), out LaunchToken? token) || token == null)
+		{
+			return false;
+		}
 
 		foreach (var type in Enum.GetValues<TargetType>())
 		{

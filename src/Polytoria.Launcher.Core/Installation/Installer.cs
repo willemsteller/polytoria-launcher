@@ -34,6 +34,11 @@ public class Installer
 
 			var exec = _platform.Executables(target.Type).FirstOrDefault(e => File.Exists(Path.Combine(staging, e))) ?? throw new FileNotFoundException("Could not find executable in extracted archive.");
 
+			if (!OperatingSystem.IsWindows())
+			{
+				File.SetUnixFileMode(Path.Combine(staging, exec), (UnixFileMode)Convert.ToInt32("755", 8));
+			}
+
 			if (Directory.Exists(versionPath))
 			{
 				Directory.Delete(versionPath, true);
