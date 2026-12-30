@@ -2,7 +2,9 @@ namespace Polytoria.Launcher.Core;
 
 public class LaunchService
 {
-    private ReleaseClient _releases;
+	public static string InstallDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PolytoriaTmp");
+    
+	private ReleaseClient _releases;
     private Installer _installer;
     private InstallStore _store;
 	private GameLauncher _game;
@@ -38,5 +40,16 @@ public class LaunchService
 
 		progress?.Report(new LaunchProgress(LaunchStage.Lanuching, 0, null));
 		_game.Start(_store.GetExecutablePath(target, installed), target.Type, token);
+	}
+
+	public static LaunchService Create(HttpClient httpClient, InstallStore store)
+	{
+		Platform platform = Platform.Current;
+		return new LaunchService(
+			new ReleaseClient(httpClient, platform),
+			new Installer(httpClient, store, platform),
+			store,
+			new GameLauncher()
+		);
 	}
 }

@@ -12,7 +12,8 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow();
+			LaunchRequest.TryParse(desktop.Args?.FirstOrDefault(), out var request);
+            desktop.MainWindow = new MainWindow(request);
         }
 
         base.OnFrameworkInitializationCompleted();

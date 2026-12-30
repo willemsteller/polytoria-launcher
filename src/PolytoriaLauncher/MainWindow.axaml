@@ -6,4 +6,8 @@
         Height="240"
         CanResize="False"
         WindowStartupLocation="CenterScreen">
+		<StackPanel Margin="24" Spacing="12" VerticalAlignment="Center">
+			<TextBlock x:Name="StatusText" />
+			<ProgressBar x:Name="Bar" Maximum="100" />
+		</StackPanel>
 </Window>
