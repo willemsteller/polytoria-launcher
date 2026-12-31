@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.Versioning;
 using Microsoft.Win32;
 
@@ -6,6 +7,7 @@ namespace PolytoriaLauncher;
 public static class ProtocolRegistration
 {
 	private const string RegKey = @"Software\Classes\polytoria";
+	private const string DesktopFile = "polytoria-launcher.desktop";
 
 	public static void Register()
 	{
@@ -47,6 +49,29 @@ public static class ProtocolRegistration
 
 	private static void RegisterLinux()
 	{
-		//
+		string? appImage = Environment.GetEnvironmentVariable("APPIMAGE");
+
+		if (string.IsNullOrEmpty(appImage))
+		{
+			return;
+		}
+
+		string apps = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "applications");
+		Directory.CreateDirectory(apps);
+
+		string exec = appImage.IndexOfAny(" \t\"'\\<>~|&;$*?#()`".ToCharArray()) < 0 ? appImage : $"\"{appImage}\"";
+
+		File.WriteAllText(Path.Combine(apps, DesktopFile), $"""
+			[Desktop Entry]
+			Type=Application
+			Name=Polytoria Launcher
+			Exec={exec} %u
+			MimeType=x-scheme-handler/polytoria;
+			NoDisplay=true
+			Terminal=false
+		""");
+
+		using Process process = Process.Start("xdg-mime", ["default", DesktopFile, "x-scheme-handler/polytoria"]);
+		process.WaitForExit();
 	}
 }
