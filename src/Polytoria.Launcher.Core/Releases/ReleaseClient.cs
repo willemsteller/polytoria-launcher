@@ -28,7 +28,7 @@ public class ReleaseClient
 		using var response = await _httpClient.SendAsync(request, ct);
 		if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
 		{
-			throw new Exception("Unauthorized access");
+			throw new LauncherException("Unauthorized access");
 		}
 
 		response.EnsureSuccessStatusCode();
