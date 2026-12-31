@@ -22,6 +22,13 @@ public class Installer
 			return;
 		}
 
+		using FileStream lck = await AcquireLockAsync(target, ct);
+
+		if (_store.GetInstalled(target)?.Version == release.Version) // got installed by another launcher instance
+		{
+			return;
+		}
+
 		var versionPath = _store.GetVersionPath(target, release.Version);
 		var id = Guid.NewGuid().ToString("N");
 		var archive = Path.Combine(_store.DownloadDir, $"{id}.7z");
@@ -51,7 +58,7 @@ public class Installer
 		finally
 		{
 			try
-			{	
+			{
 				if (File.Exists(archive))
 				{
 					File.Delete(archive);
@@ -61,7 +68,26 @@ public class Installer
 				{
 					Directory.Delete(staging, true);
 				}
-			} catch (Exception e) when (e is IOException or UnauthorizedAccessException) {}
+			}
+			catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+		}
+	}
+
+	private async Task<FileStream> AcquireLockAsync(InstallTarget target, CancellationToken ct)
+	{
+		Directory.CreateDirectory(_store.GetTargetPath(target));
+		string path = Path.Combine(_store.GetTargetPath(target), "install.lock");
+
+		while (true)
+		{
+			try
+			{
+				return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+			}
+			catch (IOException)
+			{
+				await Task.Delay(250, ct);
+			}
 		}
 	}
 
@@ -134,7 +160,8 @@ public class Installer
 					progress?.Report(new LaunchProgress(LaunchStage.Extracting, done, total));
 				}
 			}
-		} catch (Exception ex) when (ex is not OperationCanceledException)
+		}
+		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
 			throw new LauncherException("Could not extract the download", ex);
 		}
