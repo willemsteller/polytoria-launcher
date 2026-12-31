@@ -1,4 +1,4 @@
-using Polytoria.Launcher.Core;
+namespace Polytoria.Launcher.Core;
 
 public sealed record LaunchRequest(InstallTarget Target, LaunchToken Token)
 {
