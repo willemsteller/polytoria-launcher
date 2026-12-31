@@ -62,13 +62,13 @@ public static class ProtocolRegistration
 		string exec = appImage.IndexOfAny(" \t\"'\\<>~|&;$*?#()`".ToCharArray()) < 0 ? appImage : $"\"{appImage}\"";
 
 		File.WriteAllText(Path.Combine(apps, DesktopFile), $"""
-			[Desktop Entry]
-			Type=Application
-			Name=Polytoria Launcher
-			Exec={exec} %u
-			MimeType=x-scheme-handler/polytoria;
-			NoDisplay=true
-			Terminal=false
+		[Desktop Entry]
+		Type=Application
+		Name=Polytoria Launcher
+		Exec={exec} %u
+		MimeType=x-scheme-handler/polytoria;
+		NoDisplay=true
+		Terminal=false
 		""");
 
 		using Process process = Process.Start("xdg-mime", ["default", DesktopFile, "x-scheme-handler/polytoria"]);
