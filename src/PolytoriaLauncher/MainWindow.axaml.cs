@@ -6,6 +6,7 @@ namespace PolytoriaLauncher;
 public partial class MainWindow : Window
 {
 	private CancellationTokenSource _cts = new();
+	private Updater _updater = new();
     public MainWindow() => InitializeComponent();
 
 	public MainWindow(LaunchRequest? request) : this()
@@ -37,12 +38,17 @@ public partial class MainWindow : Window
 		{
 			// move off ui thread
 			await Task.Run(() => launcher.RunAsync(request, progress, _cts.Token));
+			
+			Hide();
+			await _updater.DownloadAsync();
+			_updater.ApplyOnExit();
 			Close();
 		}
 		catch (OperationCanceledException) {}
 		catch (Exception ex)
 		{
 			StatusText.Text = ex.Message;
+			await _updater.DownloadAsync();
 		}
 	}
 
